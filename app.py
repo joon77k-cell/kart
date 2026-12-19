@@ -3,7 +3,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="3D Kart Racing",
+    page_title="KART RACING 3D",
     page_icon="🏎️",
     layout="wide"
 )
@@ -20,65 +20,63 @@ game = r"""
 * { box-sizing:border-box; }
 body {
     margin:0;
-    background:#101722;
-    color:white;
-    font-family:Arial,sans-serif;
     overflow:hidden;
+    background:#101722;
+    font-family:Arial,sans-serif;
 }
 #game {
     width:100%;
-    height:650px;
+    height:680px;
     position:relative;
-    overflow:hidden;
 }
-canvas {
-    display:block;
-}
+canvas { display:block; }
+
 #hud {
     position:absolute;
     top:14px;
     left:14px;
     z-index:5;
-    background:rgba(5,12,25,.86);
+    background:rgba(5,12,25,.88);
+    color:white;
     padding:15px;
-    border:1px solid #53677f;
+    border:1px solid #61758c;
     border-radius:12px;
-    min-width:210px;
+    min-width:215px;
     pointer-events:none;
 }
 #speed {
-    font-size:30px;
+    font-size:31px;
     font-weight:bold;
 }
 #bar {
-    width:190px;
     height:14px;
-    background:#354258;
+    width:190px;
+    background:#344258;
     border-radius:10px;
     overflow:hidden;
     margin-top:7px;
 }
 #fill {
-    height:100%;
     width:0%;
-    background:linear-gradient(90deg,#00eaff,#176dff);
-    transition:width .08s;
+    height:100%;
+    background:linear-gradient(90deg,#00f0ff,#176dff);
 }
 #status {
     margin-top:9px;
-    color:#77eaff;
+    color:#80eaff;
     font-weight:bold;
 }
 #boost {
+    margin-top:6px;
     color:#ffdf52;
-    margin-top:5px;
 }
 #help {
     position:absolute;
     bottom:12px;
     left:12px;
     z-index:5;
-    background:rgba(5,12,25,.85);
+    background:rgba(5,12,25,.88);
+    color:white;
     padding:12px;
     border-radius:10px;
     font-size:12px;
@@ -87,75 +85,75 @@ canvas {
 }
 #message {
     position:absolute;
-    top:40%;
+    top:38%;
     left:50%;
     transform:translate(-50%,-50%);
     z-index:5;
-    font-size:32px;
+    color:white;
+    font-size:34px;
     font-weight:900;
-    color:#fff;
     text-shadow:0 0 15px #00dfff,0 0 30px #008cff;
     pointer-events:none;
-    white-space:nowrap;
 }
 #speedlines {
     position:absolute;
     inset:0;
-    z-index:3;
     pointer-events:none;
+    z-index:3;
     opacity:0;
-    transition:opacity .15s;
-    background:
-      repeating-conic-gradient(
+    background:repeating-conic-gradient(
         from 0deg at 50% 50%,
         transparent 0deg 8deg,
-        rgba(255,255,255,.28) 8.3deg 8.6deg,
+        rgba(255,255,255,.3) 8.3deg 8.6deg,
         transparent 9deg 18deg
-      );
-    mask-image:radial-gradient(ellipse,transparent 0%,transparent 35%,black 100%);
+    );
+    mask-image:radial-gradient(
+        ellipse,transparent 0%,transparent 35%,black 100%
+    );
 }
-#speedlines.active {
-    opacity:.65;
-}
-#restart {
+#speedlines.active { opacity:.65; }
+
+#reset {
     position:absolute;
-    top:14px;
     right:14px;
+    top:14px;
     z-index:6;
-    padding:10px 15px;
     border:0;
     border-radius:8px;
-    background:#1678ef;
+    background:#1479ed;
     color:white;
+    padding:11px 16px;
     font-weight:bold;
     cursor:pointer;
 }
 </style>
 </head>
+
 <body>
-
 <div id="game">
-    <div id="hud">
-        <div id="speed">0 km/h</div>
-        <div>BOOST GAUGE</div>
-        <div id="bar"><div id="fill"></div></div>
-        <div id="status">READY</div>
-        <div id="boost">저장 부스터: 0 / 3</div>
-    </div>
 
-    <div id="message"></div>
-    <div id="speedlines"></div>
+<div id="hud">
+    <div id="speed">0 km/h</div>
+    <div>BOOST GAUGE</div>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="status">READY</div>
+    <div id="boost">저장 부스터: 0 / 3</div>
+</div>
 
-    <button id="restart">R : RESET</button>
+<div id="message"></div>
+<div id="speedlines"></div>
 
-    <div id="help">
-        ↑ : 전진 / ↓ : 후진<br>
-        ← → : 방향 조작<br>
-        SHIFT + ← → : 드리프트<br>
-        반대 방향키 + ↑ 재입력 : 순간부스터<br>
-        CTRL : 저장 부스터 사용<br>
-        R : 위치 초기화
-    </div>
+<button id="reset">R : RESET</button>
+
+<div id="help">
+    ↑ : 전진 / ↓ : 후진<br>
+    ← → : 방향 조작<br>
+    SHIFT + ← → : 드리프트<br>
+    반대 방향키 + ↑ 재입력 : 순간부스터<br>
+    CTRL : 저장 부스터 사용<br>
+    R : 위치 초기화
+</div>
+
 </div>
 
 <script type="importmap">
@@ -172,172 +170,302 @@ import * as THREE from 'three';
 const container = document.getElementById('game');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bd5ed);
-scene.fog = new THREE.Fog(0x9bd5ed, 110, 230);
+scene.background = new THREE.Color(0x9bd9f2);
+scene.fog = new THREE.Fog(0x9bd9f2,100,260);
 
 const camera = new THREE.PerspectiveCamera(
-    65, container.clientWidth / 650, 0.1, 500
+    65,container.clientWidth/680,0.1,600
 );
 
 const renderer = new THREE.WebGLRenderer({
     antialias:true
 });
-renderer.setSize(container.clientWidth,650);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+renderer.setSize(container.clientWidth,680);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
 container.appendChild(renderer.domElement);
 
 // 조명
-scene.add(new THREE.HemisphereLight(0xffffff,0x52634a,2));
+scene.add(new THREE.HemisphereLight(
+    0xffffff,0x53634b,2
+));
 
-const sun=new THREE.DirectionalLight(0xffffff,2.5);
-sun.position.set(-30,70,30);
-sun.castShadow=true;
-scene.add(sun);
+const sunlight = new THREE.DirectionalLight(
+    0xffffff,2.5
+);
+sunlight.position.set(-50,100,50);
+sunlight.castShadow = true;
+scene.add(sunlight);
 
 // 바닥
-const ground=new THREE.Mesh(
-    new THREE.PlaneGeometry(300,300),
-    new THREE.MeshStandardMaterial({color:0x398b47})
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(500,500),
+    new THREE.MeshStandardMaterial({
+        color:0x438e48
+    })
 );
 ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.15;
+ground.position.y=-0.3;
 ground.receiveShadow=true;
 scene.add(ground);
 
-// 타원형 트랙
-const trackShape=new THREE.Shape();
-trackShape.absellipse(0,0,48,32,0,Math.PI*2,false,0);
+// ====================================
+// 1. 새로운 레이싱 트랙
+// ====================================
 
-const hole=new THREE.Path();
-hole.absellipse(0,0,36,20,0,Math.PI*2,true,0);
-trackShape.holes.push(hole);
+const controlPoints = [
+    [0,0,0],
+    [0,0,-35],
+    [18,0,-58],
+    [48,0,-64],
+    [72,0,-42],
+    [75,0,-12],
+    [58,0,12],
+    [35,0,27],
+    [42,0,54],
+    [65,0,75],
+    [45,0,100],
+    [12,0,100],
+    [-12,0,82],
+    [-38,0,95],
+    [-66,0,70],
+    [-60,0,42],
+    [-38,0,25],
+    [-48,0,-5],
+    [-68,0,-28],
+    [-48,0,-55],
+    [-20,0,-58]
+];
 
-const trackGeo=new THREE.ShapeGeometry(trackShape,120);
-trackGeo.rotateX(-Math.PI/2);
+const curve = new THREE.CatmullRomCurve3(
+    controlPoints.map(p=>new THREE.Vector3(...p)),
+    true,
+    'catmullrom',
+    0.35
+);
 
-const track=new THREE.Mesh(
-    trackGeo,
+const samples = 800;
+const roadWidth = 17;
+
+const centers = curve.getSpacedPoints(samples);
+const roadVertices = [];
+const roadIndices = [];
+
+const leftPoints=[];
+const rightPoints=[];
+
+for(let i=0;i<=samples;i++){
+    const p=centers[i];
+    const tangent=curve.getTangentAt(i/samples);
+
+    const normal=new THREE.Vector3(
+        -tangent.z,0,tangent.x
+    ).normalize();
+
+    const l=p.clone().addScaledVector(normal,roadWidth/2);
+    const r=p.clone().addScaledVector(normal,-roadWidth/2);
+
+    leftPoints.push(l.clone().add(new THREE.Vector3(0,0.45,0)));
+    rightPoints.push(r.clone().add(new THREE.Vector3(0,0.45,0)));
+
+    roadVertices.push(
+        l.x,0,l.z,
+        r.x,0,r.z
+    );
+
+    if(i<samples){
+        const a=i*2;
+        roadIndices.push(
+            a,a+1,a+2,
+            a+1,a+3,a+2
+        );
+    }
+}
+
+const roadGeometry=new THREE.BufferGeometry();
+roadGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(roadVertices,3)
+);
+roadGeometry.setIndex(roadIndices);
+roadGeometry.computeVertexNormals();
+
+const road=new THREE.Mesh(
+    roadGeometry,
     new THREE.MeshStandardMaterial({
-        color:0x454b55,
-        side:THREE.DoubleSide,
-        roughness:0.9
+        color:0x393e49,
+        roughness:0.85,
+        side:THREE.DoubleSide
     })
 );
-track.position.y=0.01;
-track.receiveShadow=true;
-scene.add(track);
+road.position.y=0.02;
+road.receiveShadow=true;
+scene.add(road);
 
-// 트랙 경계선
-function makeLine(rx,rz,color){
-    const points=[];
-    for(let i=0;i<=240;i++){
-        const a=i/240*Math.PI*2;
-        points.push(new THREE.Vector3(
-            rx*Math.cos(a),0.13,rz*Math.sin(a)
-        ));
-    }
-    const geometry=new THREE.BufferGeometry().setFromPoints(points);
-    const line=new THREE.Line(
-        geometry,
-        new THREE.LineBasicMaterial({color})
+// 도로 가장자리
+function makeRail(points,color){
+    const railCurve=new THREE.CatmullRomCurve3(points);
+    const mesh=new THREE.Mesh(
+        new THREE.TubeGeometry(railCurve,900,0.65,8,false),
+        new THREE.MeshStandardMaterial({
+            color,
+            metalness:0.25,
+            roughness:0.5
+        })
     );
-    scene.add(line);
+    mesh.position.y=0.55;
+    scene.add(mesh);
 }
-makeLine(48,32,0xffffff);
-makeLine(36,20,0xffffff);
 
-// 중앙 점선
-const marks=new THREE.Group();
-for(let i=0;i<100;i++){
-    const a=i/100*Math.PI*2;
+makeRail(leftPoints,0xe8e8e8);
+makeRail(rightPoints,0xe8e8e8);
+
+// 도로 바깥쪽 빨간색/흰색 표시
+for(let i=0;i<samples;i+=4){
+    const a=leftPoints[i];
+    const b=leftPoints[Math.min(i+3,samples)];
+
     const mark=new THREE.Mesh(
-        new THREE.BoxGeometry(1.4,0.06,0.16),
-        new THREE.MeshBasicMaterial({color:0xffffff})
+        new THREE.BoxGeometry(
+            1.1,0.12,Math.max(1,a.distanceTo(b))
+        ),
+        new THREE.MeshStandardMaterial({
+            color:(i%8===0)?0xff3333:0xffffff
+        })
     );
-    mark.position.set(
-        42*Math.cos(a),0.15,26*Math.sin(a)
-    );
-    mark.rotation.y=-a+Math.PI/2;
-    marks.add(mark);
-}
-scene.add(marks);
 
-// 나무
-function tree(x,z){
+    mark.position.copy(a).add(b).multiplyScalar(0.5);
+    mark.position.y=0.18;
+    mark.lookAt(b);
+    scene.add(mark);
+}
+
+// 출발선
+const startPoint=centers[0];
+const startTangent=curve.getTangentAt(0);
+
+const startLine=new THREE.Mesh(
+    new THREE.BoxGeometry(roadWidth,0.12,1.2),
+    new THREE.MeshBasicMaterial({color:0xffffff})
+);
+startLine.position.copy(startPoint);
+startLine.position.y=0.16;
+startLine.rotation.y=Math.atan2(
+    startTangent.x,startTangent.z
+);
+scene.add(startLine);
+
+// ====================================
+// 2. 주변 장식
+// ====================================
+
+function tree(x,z,scale=1){
     const group=new THREE.Group();
 
     const trunk=new THREE.Mesh(
         new THREE.CylinderGeometry(0.35,0.5,3,8),
-        new THREE.MeshStandardMaterial({color:0x70452b})
+        new THREE.MeshStandardMaterial({color:0x70472c})
     );
     trunk.position.y=1.5;
     group.add(trunk);
 
     const leaves=new THREE.Mesh(
-        new THREE.ConeGeometry(2.1,5,8),
-        new THREE.MeshStandardMaterial({color:0x176b38})
+        new THREE.ConeGeometry(2.2,5,8),
+        new THREE.MeshStandardMaterial({color:0x16743b})
     );
     leaves.position.y=5;
     group.add(leaves);
 
+    group.scale.setScalar(scale);
     group.position.set(x,0,z);
     scene.add(group);
 }
 
-for(let i=0;i<36;i++){
-    const a=i/36*Math.PI*2;
-    tree(65*Math.cos(a),45*Math.sin(a));
+// 코스 주변에 나무 배치
+for(let i=0;i<centers.length;i+=9){
+    const p=centers[i];
+    const tangent=curve.getTangentAt(i/samples);
+
+    const normal=new THREE.Vector3(
+        -tangent.z,0,tangent.x
+    ).normalize();
+
+    for(const side of [-1,1]){
+        const offset=roadWidth/2+8+Math.random()*13;
+        const location=p.clone().addScaledVector(
+            normal,side*offset
+        );
+
+        tree(
+            location.x,
+            location.z,
+            0.7+Math.random()*0.8
+        );
+    }
 }
 
-// 카트
+// 장식 기둥
+for(let i=0;i<centers.length;i+=45){
+    const p=centers[i];
+    const pillar=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.35,0.35,7,12),
+        new THREE.MeshStandardMaterial({color:0xffc83d})
+    );
+    pillar.position.set(p.x,3.5,p.z);
+    scene.add(pillar);
+}
+
+// ====================================
+// 3. 카트 모델
+// ====================================
+
 const kart=new THREE.Group();
 scene.add(kart);
 
 const body=new THREE.Mesh(
-    new THREE.BoxGeometry(1.8,0.65,3),
+    new THREE.BoxGeometry(1.9,0.65,3.1),
     new THREE.MeshStandardMaterial({
-        color:0x1688ff,
+        color:0x087cff,
         metalness:0.3,
-        roughness:0.35
+        roughness:0.3
     })
 );
-body.position.y=0.65;
+body.position.y=0.7;
 body.castShadow=true;
 kart.add(body);
 
-const nose=new THREE.Mesh(
-    new THREE.BoxGeometry(1.4,0.25,0.7),
-    new THREE.MeshStandardMaterial({color:0x65c9ff})
+const front=new THREE.Mesh(
+    new THREE.BoxGeometry(1.5,0.3,0.8),
+    new THREE.MeshStandardMaterial({color:0x70dfff})
 );
-nose.position.set(0,0.95,-1.15);
-kart.add(nose);
+front.position.set(0,1,-1.2);
+kart.add(front);
 
-// 운전자
 const driver=new THREE.Mesh(
     new THREE.SphereGeometry(0.48,16,16),
-    new THREE.MeshStandardMaterial({color:0xffc28a})
+    new THREE.MeshStandardMaterial({color:0xffc18b})
 );
-driver.position.set(0,1.35,0.1);
+driver.position.set(0,1.4,0);
 kart.add(driver);
 
 const helmet=new THREE.Mesh(
-    new THREE.SphereGeometry(0.53,16,16),
-    new THREE.MeshStandardMaterial({color:0xffdf32})
+    new THREE.SphereGeometry(0.55,16,16),
+    new THREE.MeshStandardMaterial({color:0xffdc35})
 );
-helmet.scale.y=0.75;
-helmet.position.set(0,1.75,0.1);
+helmet.scale.y=0.8;
+helmet.position.set(0,1.8,0);
 kart.add(helmet);
 
 // 바퀴
 const wheels=[];
+
 for(const x of [-1,1]){
-    for(const z of [-0.95,0.95]){
+    for(const z of [-1,1]){
         const wheel=new THREE.Mesh(
-            new THREE.CylinderGeometry(0.43,0.43,0.3,16),
-            new THREE.MeshStandardMaterial({color:0x151515})
+            new THREE.CylinderGeometry(0.43,0.43,0.32,16),
+            new THREE.MeshStandardMaterial({color:0x111111})
         );
         wheel.rotation.z=Math.PI/2;
         wheel.position.set(x,0.43,z);
@@ -350,67 +478,70 @@ for(const x of [-1,1]){
 const flames=[];
 
 for(const x of [-0.5,0.5]){
-    const flame=new THREE.Group();
+    const group=new THREE.Group();
 
     const outer=new THREE.Mesh(
-        new THREE.ConeGeometry(0.28,1.8,12),
+        new THREE.ConeGeometry(0.3,1.7,12),
         new THREE.MeshBasicMaterial({
-            color:0x008cff,
+            color:0x0077ff,
             transparent:true,
             opacity:0.9
         })
     );
     outer.rotation.x=-Math.PI/2;
-    flame.add(outer);
+    group.add(outer);
 
     const inner=new THREE.Mesh(
-        new THREE.ConeGeometry(0.15,1.3,12),
+        new THREE.ConeGeometry(0.15,1.2,12),
         new THREE.MeshBasicMaterial({
-            color:0x8fffff,
-            transparent:true,
-            opacity:0.95
+            color:0x9fffff,
+            transparent:true
         })
     );
     inner.rotation.x=-Math.PI/2;
     inner.position.z=0.2;
-    flame.add(inner);
+    group.add(inner);
 
-    flame.position.set(x,0.65,1.8);
-    flame.visible=false;
-    kart.add(flame);
-    flames.push(flame);
+    group.position.set(x,0.65,1.85);
+    group.visible=false;
+    kart.add(group);
+    flames.push(group);
 }
 
-// 드리프트 연기
-const smokeParticles=[];
-const smokeMaterial=new THREE.MeshBasicMaterial({
-    color:0xcbd3dc,
-    transparent:true,
-    opacity:0.35,
-    depthWrite:false
-});
+// ====================================
+// 4. 연기 파티클
+// ====================================
 
-function createSmoke(){
+const smokeParticles=[];
+
+function createSmoke(position){
     const mesh=new THREE.Mesh(
-        new THREE.SphereGeometry(0.22,8,8),
-        smokeMaterial.clone()
+        new THREE.SphereGeometry(0.25,8,8),
+        new THREE.MeshBasicMaterial({
+            color:0xcbd3dc,
+            transparent:true,
+            opacity:0.4,
+            depthWrite:false
+        })
     );
+
+    mesh.position.copy(position);
     scene.add(mesh);
+
     smokeParticles.push({
         mesh,
-        life:0.6,
-        maxLife:0.6
+        life:0.65
     });
 }
 
 function updateSmoke(dt){
     for(let i=smokeParticles.length-1;i>=0;i--){
         const p=smokeParticles[i];
+
         p.life-=dt;
         p.mesh.position.y+=dt*0.6;
-        p.mesh.scale.multiplyScalar(1+dt*1.5);
-        p.mesh.material.opacity=
-            0.35*(p.life/p.maxLife);
+        p.mesh.scale.multiplyScalar(1+dt*1.4);
+        p.mesh.material.opacity=0.4*(p.life/0.65);
 
         if(p.life<=0){
             scene.remove(p.mesh);
@@ -421,44 +552,72 @@ function updateSmoke(dt){
     }
 }
 
-// 게임 상태
+// ====================================
+// 5. 물리 및 조작
+// ====================================
+
 const keys={};
 
 let speed=0;
-let yaw=-Math.PI/2;
+let yaw=0;
 let drift=false;
+let driftDirection=0;
 let driftCharge=0;
+let driftVelocity=0;
+let countered=false;
+
 let boostGauge=0;
 let storedBoost=0;
 let boostTime=0;
 let instantTime=0;
-let driftDirection=0;
-let countered=false;
 let smokeTimer=0;
 let messageTime=0;
 
-const pos=new THREE.Vector3(0,0,26);
+// 실제 세계 좌표의 속도
+const velocity=new THREE.Vector3();
+
+const pos=centers[0].clone();
+const initialTangent=curve.getTangentAt(0);
+
+yaw=Math.atan2(
+    -initialTangent.x,
+    -initialTangent.z
+);
+
 kart.position.copy(pos);
+kart.rotation.y=yaw;
 
 function reset(){
-    pos.set(0,0,26);
+    pos.copy(centers[0]);
     speed=0;
-    yaw=-Math.PI/2;
+    velocity.set(0,0,0);
+
+    yaw=Math.atan2(
+        -initialTangent.x,
+        -initialTangent.z
+    );
+
+    drift=false;
+    driftCharge=0;
+    driftVelocity=0;
+    countered=false;
+
     boostGauge=0;
     storedBoost=0;
     boostTime=0;
     instantTime=0;
-    drift=false;
-    driftCharge=0;
-    countered=false;
+
+    kart.position.copy(pos);
     kart.rotation.set(0,yaw,0);
-    document.getElementById('message').textContent='';
+
     smokeParticles.forEach(p=>{
         scene.remove(p.mesh);
         p.mesh.geometry.dispose();
         p.mesh.material.dispose();
     });
     smokeParticles.length=0;
+
+    document.getElementById('message').textContent='';
 }
 
 window.addEventListener('keydown',e=>{
@@ -472,24 +631,24 @@ window.addEventListener('keydown',e=>{
     if(!keys[e.key]){
         // 순간부스터
         if(e.key==='ArrowUp' && drift && countered){
-            instantTime=0.65;
+            instantTime=0.7;
             speed=Math.max(speed,16);
             countered=false;
 
             document.getElementById('message').textContent=
                 'INSTANT BOOST!';
-            messageTime=0.65;
+            messageTime=0.7;
         }
 
         // 저장 부스터
         if(e.key==='Control' && storedBoost>0){
             storedBoost--;
-            boostTime=2.8;
-            speed=Math.max(speed,18);
+            boostTime=3;
+            speed=Math.max(speed,20);
 
             document.getElementById('message').textContent=
                 'BOOST!';
-            messageTime=2.8;
+            messageTime=3;
         }
 
         if(e.key==='r'||e.key==='R') reset();
@@ -502,25 +661,33 @@ window.addEventListener('keyup',e=>{
     keys[e.key]=false;
 });
 
-document.getElementById('restart').onclick=reset;
+document.getElementById('reset').onclick=reset;
 
-// 트랙 판정
-function onTrack(x,z){
-    const outer=
-        (x*x)/(48*48)+(z*z)/(32*32);
-    const inner=
-        (x*x)/(36*36)+(z*z)/(20*20);
+// ====================================
+// 6. 트랙 판정
+// ====================================
 
-    return outer<=1 && inner>=1;
+function getTrackDistance(point){
+    let minDistance=Infinity;
+
+    for(let i=0;i<samples;i+=2){
+        const d=point.distanceTo(centers[i]);
+        if(d<minDistance) minDistance=d;
+    }
+
+    return minDistance;
 }
 
-// 애니메이션
+// ====================================
+// 7. 게임 루프
+// ====================================
+
 let last=performance.now();
 
 function animate(now){
     requestAnimationFrame(animate);
 
-    const dt=Math.min((now-last)/1000,0.04);
+    const dt=Math.min((now-last)/1000,0.035);
     last=now;
 
     const forward=keys['ArrowUp'];
@@ -529,17 +696,27 @@ function animate(now){
     const right=keys['ArrowRight'];
     const shift=keys['Shift'];
 
+    const steering=(left?-1:0)+(right?1:0);
+
     // 가속
-    if(forward) speed+=12*dt;
-    else if(backward) speed-=17*dt;
+    if(forward) speed+=13*dt;
+    else if(backward) speed-=18*dt;
     else speed*=Math.pow(0.985,dt*60);
 
-    speed=THREE.MathUtils.clamp(speed,-8,32);
+    speed=THREE.MathUtils.clamp(speed,-8,34);
 
-    const steering=(left?-1:0)+(right?1:0);
+    // 방향 벡터
+    const forwardVector=new THREE.Vector3(
+        -Math.sin(yaw),0,-Math.cos(yaw)
+    );
+
+    const sideVector=new THREE.Vector3(
+        Math.cos(yaw),0,-Math.sin(yaw)
+    );
+
+    // 드리프트 시작
     const canDrift=shift && steering!==0 && speed>5;
 
-    // 드리프트
     if(canDrift){
         if(!drift){
             drift=true;
@@ -552,43 +729,56 @@ function animate(now){
 
         if(opposite) countered=true;
 
-        yaw-=steering*dt*(1.7+speed*0.025);
+        // 차체 회전
+        yaw-=steering*dt*(2.1+speed*0.035);
+
+        // 횡방향 관성
+        const targetSlip=
+            driftDirection*speed*0.24;
+
+        driftVelocity=THREE.MathUtils.lerp(
+            driftVelocity,
+            opposite?targetSlip*0.25:targetSlip,
+            1-Math.exp(-(opposite?3:1.4)*dt)
+        );
+
         driftCharge+=dt;
 
-        // 게이지 충전
         boostGauge=Math.min(
-            100,
-            boostGauge+dt*13
+            100,boostGauge+dt*16
         );
 
         document.getElementById('status').textContent=
             opposite?'DRIFT RECOVERY':'DRIFTING!';
 
-        // 드리프트 연기 생성
+        // 타이어 연기
         smokeTimer+=dt;
-        if(smokeTimer>0.08){
+
+        if(smokeTimer>0.075){
             smokeTimer=0;
 
             for(const side of [-1,1]){
                 const offset=new THREE.Vector3(
-                    side*0.8,0,1.2
+                    side*0.9,0,1.1
                 );
+
                 offset.applyAxisAngle(
                     new THREE.Vector3(0,1,0),yaw
                 );
 
-                createSmoke();
-                const p=smokeParticles[smokeParticles.length-1];
-                p.mesh.position.copy(pos).add(offset);
+                createSmoke(pos.clone().add(offset));
             }
         }
     } else {
         drift=false;
-        driftCharge=0;
         countered=false;
         smokeTimer=0;
 
-        yaw-=steering*dt*(0.8+speed*0.02);
+        yaw-=steering*dt*(0.75+speed*0.025);
+
+        driftVelocity=THREE.MathUtils.lerp(
+            driftVelocity,0,1-Math.exp(-2.4*dt)
+        );
 
         document.getElementById('status').textContent=
             'NORMAL DRIVING';
@@ -598,65 +788,74 @@ function animate(now){
     if(boostGauge>=100){
         boostGauge=0;
         storedBoost=Math.min(storedBoost+1,3);
-
         document.getElementById('status').textContent=
             'BOOST STORED!';
     }
 
-    // 부스터 시간
+    // 부스터 작동
     if(boostTime>0){
         boostTime=Math.max(0,boostTime-dt);
-        speed=Math.min(speed+22*dt,43);
+        speed=Math.min(speed+24*dt,46);
     }
 
     if(instantTime>0){
         instantTime=Math.max(0,instantTime-dt);
-        speed=Math.min(speed+17*dt,40);
+        speed=Math.min(speed+19*dt,42);
     }
 
-    // 이동
-    const forwardVector=new THREE.Vector3(
+    // ====================================
+    // 핵심: 차체 방향과 이동 방향 분리
+    // ====================================
+
+    forwardVector.set(
         -Math.sin(yaw),0,-Math.cos(yaw)
     );
 
-    const sideVector=new THREE.Vector3(
+    sideVector.set(
         Math.cos(yaw),0,-Math.sin(yaw)
     );
 
-    const driftFactor=drift?0.35:0.08;
+    const targetVelocity=forwardVector.clone()
+        .multiplyScalar(speed)
+        .addScaledVector(sideVector,driftVelocity);
 
-    pos.addScaledVector(forwardVector,speed*dt);
+    const grip=drift?1.1:5.5;
 
-    if(drift){
-        pos.addScaledVector(
-            sideVector,
-            driftDirection*speed*driftFactor*dt
-        );
-    }
+    velocity.lerp(
+        targetVelocity,
+        1-Math.exp(-grip*dt)
+    );
 
-    // 트랙 이탈
-    if(!onTrack(pos.x,pos.z)){
-        speed*=Math.pow(0.90,dt*60);
+    // 실제 위치 이동
+    pos.addScaledVector(velocity,dt);
+
+    // 트랙 이탈 감속
+    const distance=getTrackDistance(pos);
+
+    if(distance>roadWidth/2){
+        speed*=Math.pow(0.91,dt*60);
         document.getElementById('status').textContent=
             'OFF TRACK!';
     }
 
-    // 카트 위치
+    // 카트 위치와 자세
     kart.position.copy(pos);
     kart.rotation.y=yaw;
 
-    // 드리프트 기울기
-    const targetTilt=drift?-driftDirection*0.3:0;
+    const targetTilt=drift?-driftDirection*0.22:0;
 
     kart.rotation.z=THREE.MathUtils.lerp(
-        kart.rotation.z,targetTilt,dt*7
+        kart.rotation.z,targetTilt,dt*5
     );
 
     wheels.forEach(w=>{
         w.rotation.x+=speed*dt*1.5;
     });
 
-    // 부스터 이펙트
+    // ====================================
+    // 8. 부스터 이펙트
+    // ====================================
+
     const normalBoost=boostTime>0;
     const instantBoost=instantTime>0;
     const boosting=normalBoost||instantBoost;
@@ -669,7 +868,7 @@ function animate(now){
                 1.5,1.5,1.8+Math.random()*0.5
             );
             flame.children[0].material.color.set(0x0066ff);
-            flame.children[1].material.color.set(0x7fffff);
+            flame.children[1].material.color.set(0x9fffff);
         } else if(instantBoost){
             flame.scale.set(
                 0.85,0.85,0.8+Math.random()*0.7
@@ -679,12 +878,14 @@ function animate(now){
         }
     });
 
-    // 속도감 화면 효과
     document.getElementById('speedlines')
         .classList.toggle('active',boosting);
 
-    // 카메라: 항상 카트 뒤쪽
-    const cameraDistance=boosting?13:10;
+    // ====================================
+    // 9. 카트 후방 카메라
+    // ====================================
+
+    const cameraDistance=boosting?14:10;
     const cameraHeight=boosting?7.5:6.5;
 
     const behind=new THREE.Vector3(
@@ -699,33 +900,27 @@ function animate(now){
 
     camera.position.lerp(
         desiredCamera,
-        1-Math.exp(-5*dt)
+        1-Math.exp(-6*dt)
     );
 
     const lookTarget=pos.clone().add(
         new THREE.Vector3(
-            -Math.sin(yaw)*8,
+            -Math.sin(yaw)*9,
             1.2,
-            -Math.cos(yaw)*8
+            -Math.cos(yaw)*9
         )
     );
 
     camera.lookAt(lookTarget);
 
-    // 부스터 시야각
-    const targetFov=boosting?78:65;
-
     camera.fov=THREE.MathUtils.lerp(
-        camera.fov,targetFov,
+        camera.fov,boosting?78:65,
         1-Math.exp(-3*dt)
     );
 
     camera.updateProjectionMatrix();
 
-    // 안개 속도 효과
-    scene.fog.near=boosting?65:110;
-    scene.fog.far=boosting?160:230;
-
+    // 연기
     updateSmoke(dt);
 
     // HUD
@@ -749,15 +944,15 @@ function animate(now){
 
 requestAnimationFrame(animate);
 
-// 화면 크기 조절
+// 화면 크기 대응
 window.addEventListener('resize',()=>{
-    camera.aspect=container.clientWidth/650;
+    camera.aspect=container.clientWidth/680;
     camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth,650);
+    renderer.setSize(container.clientWidth,680);
 });
 </script>
 </body>
 </html>
 """
 
-components.html(game, height=650, scrolling=False)
+components.html(game, height=680, scrolling=False)
